@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6fb">
+<title>자신만의 관리</title>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--ink:#172033;--muted:#718096;--line:#e6eaf1;--blue:#3563e9;--blue2:#eaf0ff;--green:#159b69;--red:#d94b5b;--shadow:0 8px 28px rgba(24,39,75,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.top{max-width:1180px;margin:auto;padding:17px 22px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font-size:20px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--blue)}.top small{color:var(--muted)}
+main{max-width:1180px;margin:28px auto;padding:0 22px 50px}.hero{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px;gap:15px}.hero h1{font-size:27px;margin:0 0 6px;letter-spacing:-1px}.hero p{margin:0;color:var(--muted);font-size:14px}
+button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;font-size:13px}.primary{background:var(--blue);color:#fff}.secondary{background:#eef1f7;color:#334155}.danger{background:#fff0f1;color:var(--red)}.smallbtn{padding:7px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}.metric .label{color:var(--muted);font-size:13px}.metric .value{font-size:25px;font-weight:800;letter-spacing:-.8px;margin:9px 0 4px;overflow-wrap:anywhere}.metric .sub{font-size:12px;color:var(--muted)}.metric.highlight{background:#1e3a8a;color:#fff;border-color:#1e3a8a}.metric.highlight .label,.metric.highlight .sub{color:#dbe7ff}
+.section{margin-top:22px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}.sectionhead h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:14px}.goal-title{display:flex;justify-content:space-between;align-items:center;font-weight:700}.percent{font-size:21px;color:var(--blue);font-weight:800}.track{height:10px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:14px 0 9px}.fill{height:100%;background:linear-gradient(90deg,#3563e9,#6b8cff);border-radius:20px;transition:width .25s}.goal-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}.tab{background:#f0f3f9;color:#526078}.tab.active{background:var(--blue2);color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-weight:600;padding:11px 8px;border-bottom:1px solid var(--line)}td{padding:12px 8px;border-bottom:1px solid #f0f2f6}tr:last-child td{border-bottom:0}.right{text-align:right}.assetname{font-weight:700}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#f0f3f8;color:#536176;white-space:nowrap}.empty{text-align:center;padding:30px 8px;color:var(--muted);font-size:13px}
+.breakdown{display:flex;flex-direction:column;gap:13px}.breakrow{display:grid;grid-template-columns:70px 1fr 105px;gap:10px;align-items:center;font-size:12px}.breakbar{height:8px;background:#eef1f6;border-radius:20px;overflow:hidden}.breakbar i{display:block;height:100%;background:#6585ef;border-radius:20px}.breakrow strong{text-align:right;font-size:12px}
+.history-item{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #f0f2f6;font-size:13px}.history-item:last-child{border:0}.positive{color:var(--green)}.negative{color:var(--red)}
+.note{margin-top:18px;padding:13px 15px;border-radius:12px;background:#fff8e8;color:#765a20;font-size:12px;line-height:1.6}
+dialog{border:0;border-radius:18px;padding:0;width:min(480px,calc(100% - 28px));box-shadow:0 20px 70px #0f172a40}dialog::backdrop{background:#10182880}.modal{padding:22px}.modal h2{margin:0 0 17px;font-size:19px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:#536176;font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid #dce2ec;border-radius:9px;padding:11px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.modalhint{font-size:11px;color:var(--muted);margin-top:10px}
+footer{text-align:center;color:#9aa4b2;font-size:11px;padding:20px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}
+@media(max-width:560px){main{padding:0 13px 35px;margin-top:20px}.top{padding:14px}.hero{align-items:start;flex-direction:column}.hero h1{font-size:23px}.grid{gap:9px}.card{padding:14px}.metric .value{font-size:20px}.goals{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}table{font-size:12px}th,td{padding:10px 5px}.hide-mobile{display:none}}
+
+.mainnav{display:flex;gap:7px}.navbtn{background:transparent;color:#718096;padding:9px 15px}.navbtn.active{background:#eaf0ff;color:#3563e9}
+.page{display:none}.page.active{display:block}
+.invest-layout{display:grid;grid-template-columns:minmax(260px,.9fr) 1.1fr;gap:18px}
+.donut-wrap{display:flex;align-items:center;justify-content:center;min-height:285px;position:relative}
+.donut{width:230px;height:230px;border-radius:50%;background:conic-gradient(#e8edf5 0 100%);position:relative}
+.donut:after{content:"";position:absolute;inset:48px;background:#fff;border-radius:50%}
+.donut-center{position:absolute;z-index:1;text-align:center;display:flex;flex-direction:column;gap:5px}
+.donut-center strong{font-size:21px;letter-spacing:-.5px}.donut-center span{font-size:12px;color:var(--muted)}
+.legend{display:flex;flex-direction:column;gap:13px}
+.legend-item{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;font-size:13px}
+.legend-dot{width:10px;height:10px;border-radius:3px}.legend-item span:nth-child(2){color:#536176}.legend-item strong{font-size:13px}
+.invest-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.invest-summary .mini{background:#f7f8fb;border-radius:12px;padding:13px}.mini label{display:block;color:var(--muted);font-size:11px}.mini strong{display:block;margin-top:6px;font-size:16px}
+@media(max-width:700px){.invest-layout{grid-template-columns:1fr}.donut-wrap{min-height:250px}.invest-summary{grid-template-columns:1fr 1fr}.top{flex-wrap:wrap}.mainnav{width:100%}.navbtn{flex:1}}
+
+
+/* Mind map page */
+.mind-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.mind-toolbar input{flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:13px}
+.mind-help{font-size:12px;color:var(--muted);margin:0 0 12px}
+.mind-workspace{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:auto;min-height:560px;box-shadow:var(--shadow)}
+.mind-canvas{position:relative;width:1400px;height:850px;background-color:#fff;background-image:radial-gradient(#dfe5ef 1px,transparent 1px);background-size:22px 22px}
+.mind-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mind-node{position:absolute;transform:translate(-50%,-50%);width:178px;min-height:62px;padding:12px 14px;border:2px solid #9bb1f5;border-radius:14px;background:#eef3ff;color:#1e3a8a;font-weight:750;font-size:13px;text-align:center;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere;cursor:grab;user-select:none;box-shadow:0 4px 12px rgba(30,58,138,.08)}
+.mind-node.root{width:210px;min-height:78px;background:#1e3a8a;color:#fff;border-color:#1e3a8a;font-size:16px}
+.mind-node.level-2{background:#eefaf5;border-color:#83c9ad;color:#176447}
+.mind-node.level-3{background:#fff7e8;border-color:#e8c477;color:#805b13}
+.mind-node.selected{outline:3px solid #f59e0b;outline-offset:3px}
+.mind-node:active{cursor:grabbing}
+.mind-status{font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:560px){.mind-workspace{min-height:440px}.mind-canvas{height:720px}}
+
+
+/* 자유 배치형 마인드맵 */
+.mind-tools{margin-bottom:14px}
+.mind-tool-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.mind-tool-row:last-child{margin-bottom:0}
+.mind-tool-row input:not([type=color]){flex:1;min-width:190px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)}
+.mind-color-label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.mind-color-label input{width:42px;height:34px;border:0;background:transparent;cursor:pointer}
+.free-mind-workspace{height:650px;min-height:480px;overflow:auto;border:0;border-radius:16px;background:#fff}
+.free-mind-canvas{position:relative;width:1200px;height:1200px;min-height:1200px;background:#fff}
+.free-mind-canvas .mind-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.free-mind-canvas #mindNodes{position:absolute;inset:0}
+.free-mind-canvas .mind-node{position:absolute;transform:translate(-50%,-50%);width:180px;min-height:58px;padding:12px 15px;border:2px solid #9bb1f5;border-radius:13px;background:#eaf1ff;color:#233b70;font-weight:700;font-size:14px;text-align:center;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere;cursor:grab;user-select:none;box-shadow:0 4px 14px rgba(30,58,138,.10);touch-action:none}
+.free-mind-canvas .mind-node.center-topic{width:130px;height:130px;min-height:130px;padding:14px;border-radius:50%;background:#24478f!important;color:#fff;border:3px solid #17366f;font-size:17px;box-shadow:0 8px 24px rgba(30,58,138,.22)}
+.free-mind-canvas .mind-node.selected{outline:3px solid #f59e0b;outline-offset:3px}
+.free-mind-canvas .mind-node.success{background:#d9f5e7!important;border-color:#36a875;color:#145c3b;box-shadow:0 4px 14px rgba(22,120,75,.15)}
+.free-mind-canvas .mind-node.connect-source{outline:3px solid #16a36a;outline-offset:4px}
+.free-mind-canvas .mind-node:active{cursor:grabbing}
+.mind-help{margin:10px 2px 0;font-size:12px;line-height:1.6}
+#connectModeBtn.active{background:#e8f7ef;color:#137448;border-color:#80c9a3}
+
+
+
+/* 반응형 보강: 휴대폰·태블릿 터치 화면 */
+html{ -webkit-text-size-adjust:100%; }
+body{ min-width:320px; }
+button, input, select, textarea{ touch-action:manipulation; }
+button{ min-height:40px; }
+.mainnav{min-width:0;}
+.card, .section, .layout, .invest-layout{min-width:0;}
+.donut{flex:0 0 auto;}
+@media(max-width:850px){
+  .top{flex-wrap:wrap;}
+  .mainnav{width:100%;}
+  .navbtn{flex:1;}
+  .layout{grid-template-columns:minmax(0,1fr);}
+  .invest-layout{grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:600px){
+  header{position:sticky;}
+  .top{padding:12px 13px;gap:9px;}
+  .brand{font-size:18px;}
+  .top small{font-size:11px;}
+  main{width:100%;padding:0 12px 30px;margin:16px auto 0;}
+  .hero{gap:12px;margin-bottom:15px;}
+  .hero h1{font-size:22px;}
+  .hero p{font-size:12px;line-height:1.5;}
+  .hero>button{width:100%;}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .card{padding:13px;border-radius:13px;}
+  .metric .label{font-size:11px;}
+  .metric .value{font-size:clamp(16px,4.8vw,21px);margin:7px 0 3px;}
+  .metric .sub{font-size:10px;line-height:1.4;}
+  .goals{grid-template-columns:minmax(0,1fr);gap:9px;}
+  .section{margin-top:17px;}
+  .sectionhead{align-items:flex-start;}
+  .sectionhead h2{font-size:15px;}
+  .muted{font-size:10px;}
+  .mainnav{gap:5px;overflow-x:auto;padding-bottom:2px;}
+  .navbtn{white-space:nowrap;padding:9px 8px;font-size:12px;}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px;}
+  .tabs .tab{flex:0 0 auto;white-space:nowrap;}
+  .table-scroll, .card>div[style*="overflow-x:auto"]{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  table{min-width:470px;}
+  .breakrow{grid-template-columns:58px minmax(45px,1fr) 82px;gap:7px;}
+  .invest-summary{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .invest-summary .mini:last-child{grid-column:1/-1;}
+  .donut-wrap{min-height:225px;}
+  .donut{width:190px;height:190px;}
+  .donut:after{inset:40px;}
+  .donut-center strong{font-size:17px;}
+  .legend-item{font-size:12px;}
+  .mind-tools .mind-tool-row{align-items:stretch;}
+  .mind-tool-row input:not([type=color]){min-width:100%;width:100%;font-size:16px;}
+  .mind-tool-row button{flex:1 1 auto;}
+  .mind-color-label{min-height:40px;}
+  .free-mind-workspace{height:58vh;min-height:360px;}
+  .mind-workspace{min-height:360px;}
+  .note{font-size:11px;}
+  footer{padding:16px 12px;line-height:1.5;}
+  .formgrid{grid-template-columns:minmax(0,1fr);}
+  .field.full{grid-column:auto;}
+  .field input,.field select,.field textarea{font-size:16px;min-height:42px;}
+  .actions button{flex:1;}
+  dialog{max-height:90dvh;overflow-y:auto;}
+  .modal{padding:18px;}
+}
+@media(max-width:370px){
+  .grid{grid-template-columns:minmax(0,1fr);}
+  .metric .value{font-size:22px;}
+  .navbtn{font-size:11px;padding:8px 6px;}
+  .invest-summary{grid-template-columns:minmax(0,1fr);}
+  .invest-summary .mini:last-child{grid-column:auto;}
+}
+
+
+.authbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sync-pill{font-size:12px;color:#159b69;background:#eaf8f1;border-radius:20px;padding:7px 10px;font-weight:700}
+.auth-screen{position:fixed;inset:0;z-index:1000;background:rgba(25,35,55,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px}
+.auth-card{width:min(480px,100%);background:#fff;border:1px solid rgba(255,255,255,.8);border-radius:20px;padding:24px 22px 22px;box-shadow:0 22px 70px rgba(15,23,42,.22)}
+.auth-card h2{margin:0 0 17px;font-size:21px;font-weight:800}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px}
+.auth-tab{background:#f0f3f8;color:#596579;border-radius:11px;padding:11px 12px;font-size:13px;font-weight:700}
+.auth-tab.active{background:#eaf0ff;color:#3563e9}
+.auth-card .field{margin:11px 0}.auth-card .field label{display:block;font-size:12px;font-weight:700;color:#596579;margin-bottom:7px}
+.auth-card input{width:100%;padding:12px 13px;border:1px solid #dce2ec;border-radius:10px;font:inherit;outline:none}
+.auth-card input:focus{border-color:#7896ee;box-shadow:0 0 0 3px #3563e91a}
+.auth-note{font-size:11px;line-height:1.55;color:#7b8492;margin:8px 0 22px}
+.auth-message{font-size:12px;line-height:1.5;color:#d94b5b;min-height:0;margin-top:0}
+.auth-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:22px}
+.auth-footer .forgot{margin-right:auto;background:none;color:#3563e9;padding:8px 0;font-size:12px}
+.auth-footer .secondary{background:#f0f3f8}
+@media(max-width:560px){.auth-card{padding:22px 18px 18px}.authbar{width:100%;justify-content:space-between}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">내 자산 관리</div><nav class="mainnav"><button class="navbtn active" data-page="property">재산</button><button class="navbtn" data-page="invest">투자 현황</button><button class="navbtn" data-page="mindmap">마인드맵</button><button class="navbtn" data-page="health">헬스</button></nav><div class="authbar"><span class="sync-pill" id="sharedSyncStatus">이 기기에만 저장 중</span><span id="accountEmail" style="font-size:12px;color:#718096"></span><button class="secondary smallbtn" id="openAuthBtn" type="button" onclick="openAuthScreen()">로그인 · 동기화</button><button class="secondary smallbtn" id="signOutBtn" type="button" style="display:none" onclick="signOutUser()">로그아웃</button></div></div></header>
+<main>
+ <div class="page active" id="page-property">
+ <div class="hero"><div><h1>자산 대시보드</h1><p id="today"></p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="openGoal()">목표 설정</button><button class="primary" onclick="openAsset()">＋ 자산 추가</button></div></div>
+ <div class="grid">
+  <div class="card metric highlight"><div class="label">총자산</div><div class="value" id="total">₩0</div><div class="sub">보유 자산 평가액 합계</div></div>
+  <div class="card metric"><div class="label">총부채</div><div class="value" id="debt">₩0</div><div class="sub">등록한 부채 합계</div></div>
+  <div class="card metric"><div class="label">순자산</div><div class="value" id="net">₩0</div><div class="sub">총자산 − 총부채</div></div>
+  <div class="card metric"><div class="label">등록 자산</div><div class="value" id="count">0개</div><div class="sub">관리 중인 자산 항목</div></div>
+ </div>
+ <section class="section">
+  <div class="sectionhead"><h2>목표 달성 현황</h2><span class="muted">총자산과 순자산을 각각 관리</span></div>
+  <div class="goals">
+   <div class="card"><div class="goal-title"><span>총자산 목표</span><span class="percent" id="totalPct">0%</span></div><div class="track"><div class="fill" id="totalBar" style="width:0%"></div></div><div class="goal-foot"><span id="totalCurrent">현재 ₩0</span><span id="totalTarget">목표 미설정</span></div></div>
+   <div class="card"><div class="goal-title"><span>순자산 목표</span><span class="percent" id="netPct">0%</span></div><div class="track"><div class="fill" id="netBar" style="width:0%"></div></div><div class="goal-foot"><span id="netCurrent">현재 ₩0</span><span id="netTarget">목표 미설정</span></div></div>
+  </div>
+ </section>
+ <div class="layout section">
+  <section class="card">
+   <div class="sectionhead"><h2>내 자산 목록</h2><span class="muted" id="assetCountLabel">0개</span></div>
+   <div class="tabs" id="tabs">
+    <button class="tab active" data-filter="전체">전체</button><button class="tab" data-filter="부동산">부동산</button><button class="tab" data-filter="주식">주식</button><button class="tab" data-filter="예금·적금">예금·적금</button><button class="tab" data-filter="금">금</button><button class="tab" data-filter="은">은</button><button class="tab" data-filter="현금">현금</button><button class="tab" data-filter="기타">기타</button>
+   </div>
+   <div style="overflow-x:auto"><table><thead><tr><th>자산명</th><th>종류</th><th class="right">현재 평가액</th><th class="right">관리</th></tr></thead><tbody id="assetRows"></tbody></table></div>
+   <div class="empty" id="assetEmpty">아직 등록된 자산이 없습니다.<br>‘자산 추가’를 눌러 첫 자산을 등록해 보세요.</div>
+  </section>
+  <section style="display:flex;flex-direction:column;gap:14px">
+   <div class="card"><div class="sectionhead"><h2>자산 구성</h2><span class="muted">종류별 비중</span></div><div class="breakdown" id="breakdown"><div class="empty">자산을 등록하면 구성이 표시됩니다.</div></div></div>
+   <div class="card"><div class="sectionhead"><h2>최근 변동 기록</h2><span class="muted">최근 8건</span></div><div id="history"><div class="empty">아직 기록이 없습니다.</div></div></div>
+  </section>
+ </div>
+ <div class="note">개인 계정 데이터는 로그인한 사용자별로 분리 저장됩니다. 실제 계좌번호, 비밀번호 등 인증정보는 입력하지 마세요.<br><br>참고: 이 앱은 직접 입력한 금액을 기록하는 관리 도구입니다. 시세와 환율을 자동으로 가져오지 않으므로 주식·금·은·부동산 등의 현재 평가액은 직접 업데이트해야 합니다. 투자 판단이나 매수·매도 추천 기능은 포함하지 않습니다.</div>
+ <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="secondary" onclick="exportData()">데이터 백업</button><button class="secondary" onclick="document.getElementById('importFile').click()">백업 불러오기</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div>
+ </div>
+ <div class="page" id="page-invest">
+  <div class="hero"><div><h1>투자 현황</h1><p>현재 보유한 자산의 종류와 비중을 원형 그래프로 확인하세요.</p></div><button class="primary" onclick="openAsset()">＋ 자산 추가</button></div>
+  <div class="invest-summary">
+   <div class="card mini"><label>투자 자산 합계</label><strong id="investTotal">₩0</strong></div>
+   <div class="card mini"><label>투자 종류</label><strong id="investKinds">0종류</strong></div>
+   <div class="card mini"><label>가장 큰 비중</label><strong id="investLargest">-</strong></div>
+  </div>
+  <section class="section invest-layout">
+   <div class="card">
+    <div class="sectionhead"><h2>투자 자산 비중</h2><span class="muted">평가액 기준</span></div>
+    <div class="donut-wrap"><div class="donut" id="investDonut"></div><div class="donut-center"><span>투자 자산 합계</span><strong id="donutTotal">₩0</strong></div></div>
+   </div>
+   <div class="card">
+    <div class="sectionhead"><h2>투자 범위별 구성</h2><span class="muted">비중 및 평가액</span></div>
+    <div class="legend" id="investLegend"><div class="empty">자산을 등록하면 투자 비중이 표시됩니다.</div></div>
+   </div>
+  </section>
+  <section class="section card">
+   <div class="sectionhead"><h2>개별 자산별 구성</h2><span class="muted">등록한 자산 하나씩 비중 표시</span></div>
+   <div class="individual-list" id="individualInvestList"><div class="empty">자산을 등록하면 개별 자산 비중이 표시됩니다.</div></div>
+  </section>
+  <div class="note">종류별 원형 그래프와 개별 자산별 그래프는 첫 페이지에 등록한 자산을 기준으로 자동 계산합니다. 현금은 투자 자산 비중에서 제외하며, 자산을 추가·수정·삭제하면 두 그래프 모두 자동으로 갱신됩니다.</div>
+ </div>
+
+ <div class="page" id="page-mindmap">
+  <div class="hero"><div><h1>자유형 마인드맵</h1><p>원하는 위치에 내용을 만들고, 노드를 자유롭게 연결해 보세요.</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="editCenterTopic()">중심 주제 변경</button><button class="secondary" onclick="arrangeCircular()">원형 정렬</button><button class="secondary" onclick="newMindMap()">새 마인드맵</button><button class="secondary" onclick="exportMindMap()">PNG로 저장</button></div>
+  </div>
+  <section class="card mind-tools">
+   <div class="mind-tool-row">
+    <input id="mindNodeText" placeholder="추가할 내용 입력 (예: 공부 계획)" maxlength="100">
+    <button class="primary" onclick="addFreeNode()">＋ 노드 추가</button>
+    <button class="secondary" id="connectModeBtn" onclick="toggleConnectMode()">선 연결 모드: 끔</button>
+    <button class="secondary" onclick="deleteFreeNode()">선택 삭제</button>
+   </div>
+   <div class="mind-tool-row">
+    <label class="mind-color-label">노드 색상 <input id="mindNodeColor" type="color" value="#eaf1ff" onchange="changeNodeColor(this.value)"></label>
+    <button class="secondary" onclick="editFreeNode()">내용 수정</button>
+     <button class="secondary" onclick="toggleNodeSuccess()">성공 표시 / 해제</button>
+    <button class="secondary" onclick="deleteSelectedEdge()">연결선 삭제</button>
+    <span class="muted" id="mindStatus">노드를 선택해 이동하거나, 선 연결 모드에서 두 노드를 차례로 눌러 연결하세요.</span>
+   </div>
+  </section>
+  <div class="mind-workspace free-mind-workspace">
+   <div class="mind-canvas free-mind-canvas" id="mindCanvas">
+    <svg id="mindLines" class="mind-lines" viewBox="0 0 1200 1200" preserveAspectRatio="none"></svg>
+    <div id="mindNodes"></div>
+   </div>
+  </div>
+  <p class="muted mind-help">사용법: 빈 공간을 눌러 노드를 추가할 수 있고, 노드는 드래그해서 옮길 수 있어요. ‘선 연결 모드’를 켠 뒤 시작 노드와 도착 노드를 차례로 누르면 자유롭게 연결됩니다. 변경 내용은 자동 저장됩니다.</p>
+ </div>
+
+ <div class="page" id="page-health" style="padding:0;margin:0">
+  <iframe title="MY HEALTH" src="health.html" style="display:block;width:100%;height:calc(100vh - 85px);min-height:950px;border:0;border-radius:14px;background:#f4f6fa" loading="eager"></iframe>
+   style="display:block;width:100%;height:calc(100vh - 85px);min-height:950px;border:0;border-radius:14px;background:#f4f6fa"
+   loading="eager"></iframe>
+ </div>
+</main>
+<footer>개인 계정 전용 공간입니다. 계정에 로그인하면 자산·부채·목표·마인드맵 데이터가 계정별 클라우드에 동기화됩니다. 실제 계좌 비밀번호 등 인증정보는 입력하지 마세요.</footer>
+
+<dialog id="assetDialog"><form class="modal" id="assetForm">
+ <h2 id="assetDialogTitle">자산 추가</h2><input type="hidden" id="assetId">
+ <div class="formgrid">
+  <div class="field"><label>자산 종류</label><select id="assetType"><option>현금</option><option>예금·적금</option><option>주식</option><option>부동산</option><option>금</option><option>은</option><option>기타</option></select></div>
+  <div class="field"><label>자산명</label><input id="assetName" placeholder="예: 생활비 통장" required></div>
+  <div class="field"><label>현재 평가액 (원)</label><input id="assetValue" type="number" min="0" step="1" placeholder="예: 1500000" required></div>
+  <div class="field"><label>매입·원금 (원, 선택)</label><input id="assetCost" type="number" min="0" step="1" placeholder="선택 입력"></div>
+  <div class="field full"><label>메모 (선택)</label><input id="assetMemo" placeholder="계좌, 수량, 위치 등"></div>
+ </div><div class="modalhint">현재 평가액은 자산의 현재 가치를 입력하세요. 금액 변경 시 변동 기록에 남습니다.</div>
+ <div class="actions"><button type="button" class="secondary" onclick="closeDialog('assetDialog')">취소</button><button class="primary" type="submit">저장</button></div>
+</form></dialog>
+
+<dialog id="debtDialog"><form class="modal" id="debtForm">
+ <h2>부채 추가</h2><div class="formgrid"><div class="field"><label>부채명</label><input id="debtName" placeholder="예: 주택 대출" required></div><div class="field"><label>남은 금액 (원)</label><input id="debtValue" type="number" min="0" required></div></div>
+ <div class="actions"><button type="button" class="secondary" onclick="closeDialog('debtDialog')">취소</button><button class="primary">저장</button></div>
+</form></dialog>
+
+<dialog id="goalDialog"><form class="modal" id="goalForm">
+ <h2>자산 목표 설정</h2><div class="formgrid">
+  <div class="field full"><label>총자산 목표 (원)</label><input id="goalTotal" type="number" min="0" step="1" placeholder="예: 100000000"></div>
+  <div class="field full"><label>순자산 목표 (원)</label><input id="goalNet" type="number" min="0" step="1" placeholder="예: 80000000"></div>
+ </div><div class="modalhint">목표 금액을 입력하면 현재 자산을 기준으로 달성률이 자동 계산됩니다.</div>
+ <div class="actions"><button type="button" class="secondary" onclick="closeDialog('goalDialog')">취소</button><button class="primary">목표 저장</button></div>
+</form></dialog>
+
+<section class="auth-screen" id="authScreen" style="display:none">
+ <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <h2 id="authTitle">로그인</h2>
+  <div class="auth-tabs">
+   <button type="button" class="auth-tab active" id="authLoginTab" onclick="setAuthMode('login')">로그인</button>
+   <button type="button" class="auth-tab" id="authSignupTab" onclick="setAuthMode('signup')">회원가입</button>
+  </div>
+  <form id="authForm">
+   <div class="field"><label for="authEmail">이메일</label><input id="authEmail" type="email" autocomplete="email" required></div>
+   <div class="field"><label for="authPassword">비밀번호<span id="authPasswordHint"></span></label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required></div>
+   <div class="auth-note">로그인하면 컴퓨터와 폰에서 같은 자산 데이터를 볼 수 있습니다. 내 데이터는 내 계정으로만 볼 수 있습니다.</div>
+   <div class="auth-message" id="authMessage" role="status"></div>
+   <div class="auth-footer">
+    <button type="button" class="forgot" id="forgotPasswordBtn" onclick="resetAccountPassword()">비밀번호를 잊었어요</button>
+    <button type="button" class="secondary" onclick="closeAuthScreen()">닫기</button>
+    <button class="primary" type="submit" id="authSubmit">로그인</button>
+   </div>
+  </form>
+ </div>
+</section>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+/* Firebase 설정: 아래 값을 본인의 Firebase 웹 앱 설정으로 입력하세요.
+   Firestore 보안 규칙(로그인한 본인만 자신의 문서에 접근):
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /users/{userId}/privateData/{docId} {
+         allow read, write: if request.auth != null && request.auth.uid == userId;
+       }
+     }
+   }
+   Firebase Console > Authentication > Sign-in method에서 Email/Password를 켜세요.
+*/
+const sharedFirebaseConfig = {
+  apiKey: "AIzaSyBQ6rqtlQjeG3L6VJJuFmw2H8yWlibdo0k",
+  authDomain: "project-2522441683553140735.firebaseapp.com",
+  projectId: "project-2522441683553140735",
+  storageBucket: "project-2522441683553140735.firebasestorage.app",
+  messagingSenderId: "673392668321",
+  appId: "1:673392668321:web:8ec8467a51d960e158cae0",
+  measurementId: "G-1MEKXLDT4Y"
+};
+let sharedDb=null, sharedAuth=null, sharedUnsubscribe=null, sharedSaveTimer=null;
+let applyingSharedSnapshot=false, sharedCloudReady=false, currentUser=null;
+function setSharedStatus(message,color){const el=document.getElementById('sharedSyncStatus');if(el){el.textContent=message;el.style.color=color||'#718096';}}
+function sharedFirebaseConfigured(){return !!(sharedFirebaseConfig.apiKey&&!sharedFirebaseConfig.apiKey.startsWith('여기에_')&&sharedFirebaseConfig.projectId&&!sharedFirebaseConfig.projectId.startsWith('여기에_')&&sharedFirebaseConfig.appId&&!sharedFirebaseConfig.appId.startsWith('여기에_'));}
+function userDataRef(){return sharedDb.collection('users').doc(currentUser.uid).collection('privateData').doc('main');}
+function scheduleSharedSave(){
+ if(!sharedCloudReady||applyingSharedSnapshot||!sharedDb||!currentUser)return;
+ clearTimeout(sharedSaveTimer);setSharedStatus('변경사항 동기화 중…','#3563e9');
+ sharedSaveTimer=setTimeout(async()=>{try{await userDataRef().set({appState:state,mindMap:mindMap,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});setSharedStatus('클라우드 동기화 완료','#159b69');}catch(error){console.error('개인 데이터 저장 오류:',error);setSharedStatus('동기화 실패 · 연결/규칙 확인','#d94b5b');}},500);
+}
+function showAuthScreen(show){document.getElementById('authScreen').style.display=show?'flex':'none';}
+let authMode='login';
+function setAuthMode(mode){
+ authMode=mode==='signup'?'signup':'login';
+ document.getElementById('authTitle').textContent=authMode==='signup'?'회원가입':'로그인';
+ document.getElementById('authSubmit').textContent=authMode==='signup'?'가입하기':'로그인';
+ document.getElementById('authLoginTab').classList.toggle('active',authMode==='login');
+ document.getElementById('authSignupTab').classList.toggle('active',authMode==='signup');
+ document.getElementById('forgotPasswordBtn').style.display=authMode==='login'?'inline-block':'none';
+ document.getElementById('authPassword').autocomplete=authMode==='signup'?'new-password':'current-password';
+ document.getElementById('authPasswordHint').textContent=authMode==='signup'?' (6자 이상)':'';
+ document.getElementById('authMessage').textContent='';
+}
+function openAuthScreen(){setAuthMode('login');showAuthScreen(true);document.getElementById('authMessage').textContent=sharedFirebaseConfigured()?'':'Firebase 프로젝트 설정을 완료하면 회원가입과 기기 간 동기화를 사용할 수 있습니다.';}
+function closeAuthScreen(){showAuthScreen(false);}
+async function resetAccountPassword(){const email=document.getElementById('authEmail').value.trim();const msg=document.getElementById('authMessage');if(!email){msg.textContent='비밀번호 재설정 링크를 받을 이메일을 먼저 입력해 주세요.';return;}if(!sharedAuth){msg.textContent='Firebase 설정을 완료한 뒤 사용할 수 있습니다.';return;}try{await sharedAuth.sendPasswordResetEmail(email);msg.style.color='#159b69';msg.textContent='비밀번호 재설정 이메일을 보냈습니다.';}catch(error){msg.style.color='#d94b5b';msg.textContent=authErrorMessage(error);}}
+function authErrorMessage(error){const map={'auth/email-already-in-use':'이미 가입된 이메일입니다. 로그인해 주세요.','auth/invalid-email':'이메일 주소를 확인해 주세요.','auth/weak-password':'비밀번호는 6자 이상으로 입력해 주세요.','auth/user-not-found':'가입되지 않은 이메일입니다.','auth/wrong-password':'비밀번호가 올바르지 않습니다.','auth/invalid-credential':'이메일 또는 비밀번호를 확인해 주세요.','auth/too-many-requests':'로그인 시도가 많습니다. 잠시 후 다시 시도해 주세요.'};return map[error.code]||error.message||'요청을 처리하지 못했습니다.';}
+async function signInOrCreate(create){
+ const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+ const msg=document.getElementById('authMessage');msg.textContent='처리 중…';
+ try{if(create)await sharedAuth.createUserWithEmailAndPassword(email,password);else await sharedAuth.signInWithEmailAndPassword(email,password);msg.textContent='';}
+ catch(error){msg.textContent=authErrorMessage(error);}
+}
+async function signOutUser(){if(!confirm('로그아웃할까요?'))return;try{await sharedAuth.signOut();}catch(e){alert(authErrorMessage(e));}}
+async function loadUserCloud(user){
+ if(sharedUnsubscribe){sharedUnsubscribe();sharedUnsubscribe=null;}
+ currentUser=user;sharedCloudReady=false;applyingSharedSnapshot=true;
+ document.getElementById('accountEmail').textContent=user.email||'';
+ document.getElementById('signOutBtn').style.display='inline-block';document.getElementById('openAuthBtn').style.display='none';showAuthScreen(false);
+ setSharedStatus('내 데이터 불러오는 중…','#3563e9');
+ try{
+  const snap=await userDataRef().get();
+  if(snap.exists){const data=snap.data()||{};if(data.appState&&typeof data.appState==='object')state={...fresh(),...data.appState};if(data.mindMap&&Array.isArray(data.mindMap.nodes)&&Array.isArray(data.mindMap.edges))mindMap=data.mindMap;}
+  else { // 기존 브라우저 데이터가 있으면 최초 로그인 계정으로 한 번 옮깁니다.
+   await userDataRef().set({appState:state,mindMap:mindMap,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  }
+  localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(MIND_KEY,JSON.stringify(mindMap));
+  render();renderInvest();renderMindMap();
+  applyingSharedSnapshot=false;sharedCloudReady=true;
+  sharedUnsubscribe=userDataRef().onSnapshot(snapshot=>{if(!snapshot.exists)return;const data=snapshot.data()||{};applyingSharedSnapshot=true;if(data.appState)state={...fresh(),...data.appState};if(data.mindMap)mindMap=data.mindMap;localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(MIND_KEY,JSON.stringify(mindMap));render();renderInvest();renderMindMap();applyingSharedSnapshot=false;setSharedStatus('실시간 동기화 중','#159b69');},error=>{console.error(error);setSharedStatus('실시간 연결 끊김','#d94b5b');});
+  setSharedStatus('클라우드 동기화 완료','#159b69');
+ }catch(error){applyingSharedSnapshot=false;console.error(error);setSharedStatus('데이터 불러오기 실패','#d94b5b');document.getElementById('authMessage').textContent='저장소 연결에 실패했습니다. Firebase 설정과 보안 규칙을 확인해 주세요.';showAuthScreen(true);}
+}
+function startSharedCloud(){
+ if(!sharedFirebaseConfigured()){setSharedStatus('이 기기에만 저장 중','#718096');document.getElementById('openAuthBtn').style.display='inline-block';document.getElementById('signOutBtn').style.display='none';return;}
+ try{if(!firebase.apps.length)firebase.initializeApp(sharedFirebaseConfig);sharedDb=firebase.firestore();sharedAuth=firebase.auth();
+  sharedAuth.onAuthStateChanged(user=>{if(user)loadUserCloud(user);else{currentUser=null;sharedCloudReady=false;if(sharedUnsubscribe){sharedUnsubscribe();sharedUnsubscribe=null;}state=fresh();mindMap=defaultMindMap();render();renderInvest();renderMindMap();document.getElementById('accountEmail').textContent='';document.getElementById('signOutBtn').style.display='none';document.getElementById('openAuthBtn').style.display='inline-block';setSharedStatus('이 기기에만 저장 중','#718096');showAuthScreen(false);}});
+ }catch(error){console.error(error);setSharedStatus('Firebase 초기화 오류','#d94b5b');showAuthScreen(true);}
+}
+document.getElementById('authForm').addEventListener('submit',e=>{e.preventDefault();if(!sharedAuth){document.getElementById('authMessage').textContent='회원가입과 클라우드 동기화를 활성화하려면 Firebase 설정을 먼저 완료해야 합니다.';return;}signInOrCreate(authMode==='signup');});
+</script>
+
+<script>
+const KEY='myAssetManager_v1';
+let state=load(), filter='전체';
+function fresh(){return {assets:[],debts:[],goals:{total:0,net:0},history:[]}}
+function load(){try{return {...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render();renderInvest();scheduleSharedSave()}
+function won(n){return '₩'+Math.round(Number(n)||0).toLocaleString('ko-KR')}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function log(text,amount){state.history.unshift({id:id(),text,amount:Number(amount)||0,date:new Date().toISOString()});state.history=state.history.slice(0,100)}
+function sumAssets(){return state.assets.reduce((s,a)=>s+Number(a.value||0),0)}
+function sumDebts(){return state.debts.reduce((s,d)=>s+Number(d.value||0),0)}
+function pct(value,target){return target>0?Math.min(100,Math.max(0,value/target*100)):0}
+function showPage(name){
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
+ document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+ if(name==='invest') renderInvest();
+}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function renderInvest(){
+  const categories=['부동산','주식','예금·적금','금','은','기타'];
+  const colors=['#3563e9','#6787ed','#8a9ff0','#b19ae8','#d2a2d9','#53a9a0'];
+  const vals=categories.map(c=>state.assets.filter(a=>a.type===c).reduce((s,a)=>s+Number(a.value||0),0));
+  const total=vals.reduce((s,v)=>s+v,0), active=vals.filter(v=>v>0);
+  document.getElementById('investTotal').textContent=won(total);
+  document.getElementById('donutTotal').textContent=won(total);
+  document.getElementById('investKinds').textContent=active.length+'종류';
+  const largestIndex=vals.indexOf(Math.max(...vals));
+  document.getElementById('investLargest').textContent=total>0?categories[largestIndex]:'-';
+  let cursor=0;
+  const stops=[];
+  vals.forEach((v,i)=>{if(v>0){const start=cursor;cursor+=v/total*100;stops.push(`${colors[i]} ${start}% ${cursor}%`)}});
+  document.getElementById('investDonut').style.background=total?'conic-gradient('+stops.join(',')+')':'#e8edf5';
+  document.getElementById('investLegend').innerHTML=active.length?categories.map((c,i)=>vals[i]>0?`<div class="legend-item"><i class="legend-dot" style="background:${colors[i]}"></i><span>${c}</span><strong>${(vals[i]/total*100).toFixed(1)}% · ${won(vals[i])}</strong></div>`:'').join(''):'<div class="empty">자산을 등록하면 투자 비중이 표시됩니다.</div>';
+
+  // 첫 페이지에 등록된 개별 자산을 평가액 기준으로 정렬해 표시한다.
+  const individualAssets=state.assets
+    .filter(a=>a.type!=='현금' && Number(a.value||0)>0)
+    .slice()
+    .sort((a,b)=>Number(b.value||0)-Number(a.value||0));
+  const individualList=document.getElementById('individualInvestList');
+  individualList.innerHTML=total>0 && individualAssets.length
+    ? individualAssets.map((a,i)=>{
+        const color=colors[categories.indexOf(a.type)]||'#9aa7b8';
+        const share=Number(a.value||0)/total*100;
+        return `<div class="individual-row">
+          <div class="individual-name"><strong>${esc(a.name)}</strong><span>${esc(a.type)}</span></div>
+          <div class="individual-track"><i style="width:${share}%;background:${color}"></i></div>
+          <div class="individual-value"><strong>${share.toFixed(1)}% · ${won(a.value)}</strong><span>투자 자산 중 비중</span></div>
+        </div>`;
+      }).join('')
+    : '<div class="empty">투자 자산을 등록하면 개별 자산 비중이 표시됩니다.</div>';
+}
+function render(){
+ const total=sumAssets(),debt=sumDebts(),net=total-debt;
+ document.getElementById('total').textContent=won(total);document.getElementById('debt').textContent=won(debt);document.getElementById('net').textContent=won(net);document.getElementById('count').textContent=state.assets.length+'개';
+ document.getElementById('today').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+ const tp=pct(total,Number(state.goals.total)),np=pct(net,Number(state.goals.net));
+ document.getElementById('totalPct').textContent=state.goals.total?tp.toFixed(1)+'%':'미설정';document.getElementById('netPct').textContent=state.goals.net?np.toFixed(1)+'%':'미설정';
+ document.getElementById('totalBar').style.width=tp+'%';document.getElementById('netBar').style.width=np+'%';
+ document.getElementById('totalCurrent').textContent='현재 '+won(total);document.getElementById('netCurrent').textContent='현재 '+won(net);
+ document.getElementById('totalTarget').textContent=state.goals.total?'목표 '+won(state.goals.total):'목표 미설정';document.getElementById('netTarget').textContent=state.goals.net?'목표 '+won(state.goals.net):'목표 미설정';
+ const list=state.assets.filter(a=>filter==='전체'||a.type===filter);document.getElementById('assetCountLabel').textContent=list.length+'개';document.getElementById('assetEmpty').style.display=list.length?'none':'block';
+ document.getElementById('assetRows').innerHTML=list.map(a=>`<tr><td><div class="assetname">${esc(a.name)}</div>${a.memo?`<div class="muted">${esc(a.memo)}</div>`:''}</td><td><span class="pill">${esc(a.type)}</span></td><td class="right"><b>${won(a.value)}</b></td><td class="right"><button class="smallbtn secondary" onclick="editAsset('${a.id}')">수정</button> <button class="smallbtn danger" onclick="deleteAsset('${a.id}')">삭제</button></td></tr>`).join('');
+ const cats=['부동산','주식','예금·적금','금','은','현금','기타'];const colors=['#3563e9','#6787ed','#8a9ff0','#b19ae8','#d2a2d9','#53a9a0','#9aa7b8'];
+ const values=cats.map(c=>state.assets.filter(a=>a.type===c).reduce((s,a)=>s+Number(a.value||0),0));
+ document.getElementById('breakdown').innerHTML=total?cats.map((c,i)=>values[i]>0?`<div class="breakrow"><span>${c}</span><div class="breakbar"><i style="width:${values[i]/total*100}%;background:${colors[i]}"></i></div><strong>${(values[i]/total*100).toFixed(1)}%</strong></div>`:'').join(''):'<div class="empty">자산을 등록하면 구성이 표시됩니다.</div>';
+ document.getElementById('history').innerHTML=state.history.length?state.history.slice(0,8).map(h=>`<div class="history-item"><div><div>${esc(h.text)}</div><div class="muted">${new Date(h.date).toLocaleString('ko-KR')}</div></div><b class="${h.amount>=0?'positive':'negative'}">${h.amount===0?'변경':(h.amount>0?'+':'')+won(h.amount)}</b></div>`).join(''):'<div class="empty">아직 기록이 없습니다.</div>';
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openAsset(){document.getElementById('assetForm').reset();document.getElementById('assetId').value='';document.getElementById('assetDialogTitle').textContent='자산 추가';document.getElementById('assetDialog').showModal()}
+function editAsset(x){const a=state.assets.find(a=>a.id===x);if(!a)return;document.getElementById('assetId').value=a.id;document.getElementById('assetType').value=a.type;document.getElementById('assetName').value=a.name;document.getElementById('assetValue').value=a.value;document.getElementById('assetCost').value=a.cost??'';document.getElementById('assetMemo').value=a.memo||'';document.getElementById('assetDialogTitle').textContent='자산 수정';document.getElementById('assetDialog').showModal()}
+function deleteAsset(x){const a=state.assets.find(a=>a.id===x);if(!a||!confirm(`‘${a.name}’ 자산을 삭제할까요?`))return;state.assets=state.assets.filter(a=>a.id!==x);log(a.name+' 삭제',-Number(a.value));save()}
+function closeDialog(x){document.getElementById(x).close()}
+document.getElementById('assetForm').addEventListener('submit',e=>{e.preventDefault();const oldId=document.getElementById('assetId').value;const obj={id:oldId||id(),type:document.getElementById('assetType').value,name:document.getElementById('assetName').value.trim(),value:Number(document.getElementById('assetValue').value),cost:document.getElementById('assetCost').value===''?null:Number(document.getElementById('assetCost').value),memo:document.getElementById('assetMemo').value.trim()};const i=state.assets.findIndex(a=>a.id===oldId);if(i>=0){const diff=obj.value-Number(state.assets[i].value);state.assets[i]=obj;log(obj.name+' 평가액 수정',diff)}else{state.assets.push(obj);log(obj.name+' 등록',obj.value)}closeDialog('assetDialog');save()});
+function openGoal(){document.getElementById('goalTotal').value=state.goals.total||'';document.getElementById('goalNet').value=state.goals.net||'';document.getElementById('goalDialog').showModal()}
+document.getElementById('goalForm').addEventListener('submit',e=>{e.preventDefault();state.goals.total=Number(document.getElementById('goalTotal').value)||0;state.goals.net=Number(document.getElementById('goalNet').value)||0;log('자산 목표 변경',0);closeDialog('goalDialog');save()});
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-filter]');if(b){filter=b.dataset.filter;render()}});
+function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='내자산관리_백업_'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.assets)||!Array.isArray(d.debts)||!d.goals)throw Error();state={...fresh(),...d};save();alert('백업 데이터를 불러왔습니다.')}catch(err){alert('올바른 백업 파일이 아닙니다.')}e.target.value=''};r.readAsText(f)}
+
+// 자유 배치형 마인드맵: 노드와 연결선을 독립적으로 관리합니다.
+const MIND_KEY='myAssetManager_mindmap_v1';
+let mindMap=loadMindMap(), selectedMindId=null, selectedEdgeId=null;
+let mindDrag=null, connectMode=false, connectStart=null;
+function defaultMindMap(){
+ return {nodes:[{id:'root',text:'중심 주제',x:600,y:600,color:'#24478f'}],edges:[]};
+}
+function loadMindMap(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(MIND_KEY)||'null');
+  if(saved&&Array.isArray(saved.nodes)&&saved.nodes.length){
+   // 이전 버전의 부모-자식 구조도 자유 연결선 구조로 변환합니다.
+   if(!Array.isArray(saved.edges)){
+    saved.edges=saved.nodes.filter(n=>n.parent).map(n=>({id:'edge_'+n.id,from:n.parent,to:n.id}));
+   }
+   saved.nodes.forEach((n,i)=>{n.x=Number.isFinite(n.x)?n.x:400+(i%4)*230;n.y=Number.isFinite(n.y)?n.y:250+Math.floor(i/4)*130;n.color=n.id==='root'?'#24478f':(n.color||'#eaf1ff');n.success=!!n.success;});
+   const root=saved.nodes.find(n=>n.id==='root');if(root){root.x=600;root.y=600;}
+   return saved;
+  }
+ }catch(e){}
+ return defaultMindMap();
+}
+function saveMindMap(){localStorage.setItem(MIND_KEY,JSON.stringify(mindMap));scheduleSharedSave()}
+function mindNode(id){return mindMap.nodes.find(n=>n.id===id)}
+function renderMindMap(){
+ const layer=document.getElementById('mindNodes'),svg=document.getElementById('mindLines');
+ if(!layer||!svg)return;
+ const byId=new Map(mindMap.nodes.map(n=>[n.id,n]));
+ svg.innerHTML=mindMap.edges.filter(e=>byId.has(e.from)&&byId.has(e.to)).map(e=>{
+  const a=byId.get(e.from),b=byId.get(e.to);
+  return `<path data-edge-id="${esc(e.id)}" d="M ${a.x} ${a.y} L ${b.x} ${b.y}" fill="none" stroke="${selectedEdgeId===e.id?'#f59e0b':'#8b9bb8'}" stroke-width="${selectedEdgeId===e.id?5:3}" stroke-linecap="round" pointer-events="stroke" style="cursor:pointer"/>`;
+ }).join('');
+ svg.querySelectorAll('path').forEach(path=>path.addEventListener('click',e=>{
+  e.stopPropagation();selectedEdgeId=path.dataset.edgeId;selectedMindId=null;renderMindMap();
+ }));
+ layer.innerHTML=mindMap.nodes.map(n=>`<div class="mind-node ${n.id==='root'?'center-topic':''} ${n.id===selectedMindId?'selected':''} ${n.id===connectStart?'connect-source':''} ${n.success?'success':''}" data-mind-id="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;background:${esc(n.color||'#eaf1ff')}">${esc(n.text)}</div>`).join('');
+ layer.querySelectorAll('.mind-node').forEach(el=>{
+  el.addEventListener('pointerdown',startFreeMindDrag);
+  el.addEventListener('click',e=>{
+   e.stopPropagation();const nodeId=el.dataset.mindId;
+   if(connectMode){
+    if(!connectStart){connectStart=nodeId;selectedMindId=nodeId;document.getElementById('mindStatus').textContent='이제 연결할 두 번째 노드를 선택하세요.';renderMindMap();}
+    else if(connectStart===nodeId){connectStart=null;renderMindMap();}
+    else{
+     const exists=mindMap.edges.some(x=>(x.from===connectStart&&x.to===nodeId)||(x.from===nodeId&&x.to===connectStart));
+     if(!exists)mindMap.edges.push({id:id(),from:connectStart,to:nodeId});
+     connectStart=null;selectedMindId=nodeId;selectedEdgeId=null;saveMindMap();renderMindMap();
+     document.getElementById('mindStatus').textContent=exists?'이미 연결된 노드입니다.':'두 노드를 연결했어요.';
+    }
+   }else{selectedMindId=nodeId;selectedEdgeId=null;document.getElementById('mindNodeColor').value=mindNode(nodeId).color||'#eaf1ff';renderMindMap();}
+  });
+ });
+}
+function addFreeNode(){
+ const input=document.getElementById('mindNodeText'),text=input.value.trim();
+ if(!text){input.focus();document.getElementById('mindStatus').textContent='먼저 노드 내용을 입력해 주세요.';return;}
+ const n={id:id(),text,x:600,y:600,color:document.getElementById('mindNodeColor').value||'#eaf1ff',success:false};
+ mindMap.nodes.push(n);arrangeCircular(false);selectedMindId=n.id;selectedEdgeId=null;input.value='';saveMindMap();renderMindMap();
+ document.getElementById('mindStatus').textContent='노드를 추가했어요. 드래그해서 원하는 위치로 옮겨 보세요.';
+}
+function editCenterTopic(){
+ const root=mindNode('root');if(!root)return;
+ const value=prompt('중심 주제를 입력하세요.',root.text);
+ if(value!==null&&value.trim()){root.text=value.trim();saveMindMap();renderMindMap();document.getElementById('mindStatus').textContent='중심 주제를 변경했어요.';}
+}
+function arrangeCircular(showMessage=true){
+ const root=mindNode('root');if(!root)return;
+ root.x=600;root.y=600;root.color='#24478f';
+ const others=mindMap.nodes.filter(n=>n.id!=='root');
+ const radius=420;
+ others.forEach((n,i)=>{
+  const angle=(-Math.PI/2)+(2*Math.PI*i/Math.max(1,others.length));
+  n.x=600+Math.cos(angle)*radius;
+  n.y=600+Math.sin(angle)*radius;
+ });
+ saveMindMap();renderMindMap();
+ if(showMessage)document.getElementById('mindStatus').textContent='모든 노드를 중심 주제 주변에 원형으로 배치했어요.';
+}
+function editFreeNode(){
+ const n=mindNode(selectedMindId);if(!n){alert('먼저 수정할 노드를 선택해 주세요.');return;}
+ const value=prompt('노드 내용을 수정하세요.',n.text);
+ if(value!==null&&value.trim()){n.text=value.trim();saveMindMap();renderMindMap();}
+}
+function deleteFreeNode(){
+ if(selectedMindId){
+  if(!confirm('선택한 노드와 연결된 선을 삭제할까요?'))return;
+  mindMap.nodes=mindMap.nodes.filter(n=>n.id!==selectedMindId);
+  mindMap.edges=mindMap.edges.filter(e=>e.from!==selectedMindId&&e.to!==selectedMindId);
+  selectedMindId=null;saveMindMap();renderMindMap();document.getElementById('mindStatus').textContent='노드를 삭제했어요.';
+ }else if(selectedEdgeId){deleteSelectedEdge();}
+ else alert('삭제할 노드를 먼저 선택해 주세요.');
+}
+function deleteSelectedEdge(){
+ if(!selectedEdgeId){document.getElementById('mindStatus').textContent='먼저 삭제할 연결선을 선택해 주세요.';return;}
+ mindMap.edges=mindMap.edges.filter(e=>e.id!==selectedEdgeId);selectedEdgeId=null;saveMindMap();renderMindMap();
+ document.getElementById('mindStatus').textContent='연결선을 삭제했어요.';
+}
+function toggleNodeSuccess(){
+  const n=mindNode(selectedMindId);
+  if(!n){document.getElementById('mindStatus').textContent='성공 표시할 노드를 먼저 선택해 주세요.';return;}
+  n.success=!n.success;saveMindMap();renderMindMap();
+  document.getElementById('mindStatus').textContent=n.success?'성공으로 표시했어요.':'성공 표시를 해제했어요.';
+}
+function changeNodeColor(color){
+ const n=mindNode(selectedMindId);if(!n){document.getElementById('mindStatus').textContent='색상을 바꿀 노드를 먼저 선택해 주세요.';return;}
+ n.color=color;saveMindMap();renderMindMap();
+}
+function toggleConnectMode(){
+ connectMode=!connectMode;connectStart=null;
+ const b=document.getElementById('connectModeBtn');
+ b.textContent='선 연결 모드: '+(connectMode?'켬':'끔');b.classList.toggle('active',connectMode);
+ document.getElementById('mindStatus').textContent=connectMode?'연결할 첫 번째 노드를 선택하세요.':'선 연결 모드를 껐어요.';
+ renderMindMap();
+}
+function newMindMap(){
+ if(!confirm('현재 마인드맵을 새로 시작할까요? 기존 마인드맵은 이 브라우저에서 덮어써집니다.'))return;
+ mindMap=defaultMindMap();selectedMindId='root';selectedEdgeId=null;connectStart=null;saveMindMap();renderMindMap();
+ document.getElementById('mindStatus').textContent='새 마인드맵을 만들었어요.';
+}
+function startFreeMindDrag(e){
+ if(connectMode||e.button!==0)return;
+ const el=e.currentTarget,n=mindNode(el.dataset.mindId);if(!n)return;
+ if(n.id==='root'){selectedMindId='root';selectedEdgeId=null;return;}
+ selectedMindId=n.id;selectedEdgeId=null;
+ mindDrag={id:n.id,startX:e.clientX,startY:e.clientY,nodeX:n.x,nodeY:n.y};
+ el.setPointerCapture(e.pointerId);
+ el.addEventListener('pointermove',moveFreeMindDrag);
+ el.addEventListener('pointerup',endFreeMindDrag,{once:true});
+ el.addEventListener('pointercancel',endFreeMindDrag,{once:true});
+}
+function moveFreeMindDrag(e){
+ if(!mindDrag)return;
+ const n=mindNode(mindDrag.id),canvas=document.getElementById('mindCanvas');
+ const scaleX=canvas.clientWidth/1200,scaleY=canvas.clientHeight/1200;
+ n.x=Math.max(90,Math.min(1110,mindDrag.nodeX+(e.clientX-mindDrag.startX)/scaleX));
+ n.y=Math.max(50,Math.min(1150,mindDrag.nodeY+(e.clientY-mindDrag.startY)/scaleY));
+ const el=document.querySelector(`[data-mind-id="${mindDrag.id}"]`);
+ if(el){el.style.left=n.x+'px';el.style.top=n.y+'px';}
+ const svg=document.getElementById('mindLines'),byId=new Map(mindMap.nodes.map(x=>[x.id,x]));
+ svg.querySelectorAll('path').forEach(path=>{
+  const edge=mindMap.edges.find(x=>x.id===path.dataset.edgeId);if(!edge)return;
+  const a=byId.get(edge.from),b=byId.get(edge.to);if(a&&b)path.setAttribute('d',`M ${a.x} ${a.y} L ${b.x} ${b.y}`);
+ });
+}
+function endFreeMindDrag(e){
+ if(!mindDrag)return;
+ e.currentTarget.removeEventListener('pointermove',moveFreeMindDrag);
+ mindDrag=null;saveMindMap();renderMindMap();
+}
+function exportMindMap(){
+ const canvas=document.getElementById('mindCanvas'),svgNS='http://www.w3.org/2000/svg';
+ const out=document.createElementNS(svgNS,'svg');out.setAttribute('xmlns',svgNS);out.setAttribute('width','1200');out.setAttribute('height','1200');out.setAttribute('viewBox','0 0 1200 1200');
+ const bg=document.createElementNS(svgNS,'rect');bg.setAttribute('width','1200');bg.setAttribute('height','1200');bg.setAttribute('fill','#ffffff');out.appendChild(bg);
+ const byId=new Map(mindMap.nodes.map(n=>[n.id,n]));
+ mindMap.edges.forEach(e=>{const a=byId.get(e.from),b=byId.get(e.to);if(!a||!b)return;const line=document.createElementNS(svgNS,'line');line.setAttribute('x1',a.x);line.setAttribute('y1',a.y);line.setAttribute('x2',b.x);line.setAttribute('y2',b.y);line.setAttribute('stroke','#8b9bb8');line.setAttribute('stroke-width','3');out.appendChild(line);});
+ mindMap.nodes.forEach(n=>{
+  const g=document.createElementNS(svgNS,'g');g.setAttribute('transform',`translate(${n.x},${n.y})`);
+  let r;if(n.id==='root'){r=document.createElementNS(svgNS,'circle');r.setAttribute('cx','0');r.setAttribute('cy','0');r.setAttribute('r','65');}else{r=document.createElementNS(svgNS,'rect');r.setAttribute('x','-90');r.setAttribute('y','-32');r.setAttribute('width','180');r.setAttribute('height','64');r.setAttribute('rx','13');}r.setAttribute('fill',n.success?'#d9f5e7':(n.id==='root'?'#24478f':(n.color||'#eaf1ff')));r.setAttribute('stroke',n.success?'#36a875':(n.id==='root'?'#17366f':'#9bb1f5'));r.setAttribute('stroke-width',n.id==='root'?'3':'2');g.appendChild(r);
+  const t=document.createElementNS(svgNS,'text');t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','middle');t.setAttribute('font-size','18');t.setAttribute('font-family','Arial,sans-serif');t.setAttribute('font-weight','700');t.setAttribute('fill',n.id==='root'?'#ffffff':(n.success?'#145c3b':'#233b70'));
+  const words=String(n.text).match(/.{1,16}/g)||[n.text];words.slice(0,3).forEach((w,i)=>{const span=document.createElementNS(svgNS,'tspan');span.setAttribute('x','0');span.setAttribute('dy',i===0?`${-(words.slice(0,3).length-1)*11}px`:'22px');span.textContent=w;t.appendChild(span);});g.appendChild(t);out.appendChild(g);
+ });
+ const blob=new Blob([new XMLSerializer().serializeToString(out)],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob);
+ const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=1200;c.height=1200;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);URL.revokeObjectURL(url);c.toBlob(b=>{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download='마인드맵.png';a.click();URL.revokeObjectURL(u);},'image/png');};img.onerror=()=>{URL.revokeObjectURL(url);alert('이미지 저장에 실패했습니다.');};img.src=url;
+}
+document.getElementById('mindCanvas').addEventListener('dblclick',e=>{
+ if(e.target.closest('.mind-node')||e.target.closest('path'))return;
+ const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)*1200/r.width,y=(e.clientY-r.top)*1200/r.height;
+ const input=document.getElementById('mindNodeText'),text=input.value.trim()||'새 노드';
+ const n={id:id(),text,x,y,color:document.getElementById('mindNodeColor').value||'#eaf1ff',success:false};
+ mindMap.nodes.push(n);selectedMindId=n.id;saveMindMap();renderMindMap();
+ document.getElementById('mindStatus').textContent='빈 공간을 두 번 눌러 노드를 추가했어요.';
+});
+document.getElementById('mindNodeText').addEventListener('keydown',e=>{if(e.key==='Enter')addFreeNode();});
+
+render();renderInvest();renderMindMap();
+startSharedCloud();
+</script>
+</body></html>
